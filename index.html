@@ -217,8 +217,8 @@
         /* CENTER NODE */
         .center-node {
             position: absolute; 
-            width: clamp(75px, 15vmin, 120px); 
-            height: clamp(75px, 15vmin, 120px); 
+            width: var(--cn, clamp(75px, 15vmin, 120px)); 
+            height: var(--cn, clamp(75px, 15vmin, 120px)); 
             border-radius: 50%;
             background: var(--gold); 
             color: var(--dark); 
@@ -231,7 +231,7 @@
             box-shadow: 0 0 35px rgba(241, 196, 15, 0.5);
             cursor: pointer; 
             z-index: 10; 
-            font-size: clamp(0.75rem, 2.2vmin, 1.05rem);
+            font-size: var(--cnfs, clamp(0.75rem, 2.2vmin, 1.05rem));
             padding: 6px;
             user-select: none;
             letter-spacing: 0.04em;
@@ -240,8 +240,8 @@
         /* CIRCULAR APP NODES */
         .app-node {
             position: absolute; 
-            width: clamp(68px, 13vmin, 98px); 
-            height: clamp(68px, 13vmin, 98px);
+            width: var(--nd, clamp(68px, 13vmin, 98px)); 
+            height: var(--nd, clamp(68px, 13vmin, 98px));
             border-radius: 50%; 
             background: var(--glass); 
             border: 2.5px solid var(--gold);
@@ -256,7 +256,7 @@
             transition: var(--transition); 
             color: white;
             box-shadow: 0 8px 25px rgba(0,0,0,0.65); 
-            padding: 4px;
+            padding: calc(var(--nd, 76px) * 0.03);
             transform-origin: center center;
             transform: translate(-50%, -50%);
             user-select: none;
@@ -272,12 +272,20 @@
         }
 
         .app-node span { 
-            font-size: clamp(0.48rem, 1.1vmin, 0.7rem); 
+            font-size: var(--nfs, clamp(0.48rem, 1.1vmin, 0.7rem)); 
             font-weight: 800; 
             text-transform: uppercase; 
-            margin-top: 3px; 
-            line-height: 1.1;
-            letter-spacing: 0.02em;
+            margin-top: calc(var(--nd, 76px) * 0.03); 
+            line-height: 1.08;
+            letter-spacing: 0.01em;
+            max-width: 100%;
+            overflow-wrap: normal;
+            word-break: normal;
+        }
+
+        .node-ico {
+            font-size: var(--nico, clamp(1rem, 2.5vmin, 1.4rem));
+            line-height: 1;
         }
 
         .app-node .content {
@@ -432,6 +440,14 @@
             display: none;
         }
 
+        /* LARGE SCREENS: scale type up so the hub is not tiny on 2K and 4K displays */
+        @media (min-width: 1800px) and (min-height: 900px) {
+            html { font-size: 19px; }
+        }
+        @media (min-width: 2400px) and (min-height: 1200px) {
+            html { font-size: 24px; }
+        }
+
         /* HORIZONTAL & LANDSCAPE SPECIFIC MEDIA QUERIES */
         @media (max-height: 520px) and (orientation: landscape) {
             #hub-container {
@@ -525,70 +541,78 @@
                 
                 <div class="app-node" data-app="app-salvation">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">🌍</div>
+                        <div class="node-ico">🌍</div>
                         <span>Salvation</span>
                     </div>
                 </div>
                 
                 <div class="app-node" data-app="app-living-word">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">📖</div>
+                        <div class="node-ico">📖</div>
                         <span>Living Word</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-kingdom-come">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">👑</div>
+                        <div class="node-ico">👑</div>
                         <span>Kingdom Come</span>
+                    </div>
+                </div>
+
+                <!-- ADDED CIRCULAR NODE: KINGDOM CAPACITY -->
+                <div class="app-node" data-app="app-kingdom-capacity">
+                    <div class="content">
+                        <div class="node-ico">📐</div>
+                        <span>Kingdom Capacity</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-reconciliation">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">🕊️</div>
+                        <div class="node-ico">🕊️</div>
                         <span>Kingdom Love</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-gods-generals">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">⚔️</div>
+                        <div class="node-ico">⚔️</div>
                         <span>God's Generals</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-bible-teaching">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">📜</div>
+                        <div class="node-ico">📜</div>
                         <span>Bible Teaching</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-discipleship">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">✝️</div>
+                        <div class="node-ico">✝️</div>
                         <span>Discipleship</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-sermon-editor">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">✍️</div>
+                        <div class="node-ico">✍️</div>
                         <span>Sermon Editor</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-financial-matrix">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">📊</div>
+                        <div class="node-ico">📊</div>
                         <span>Financial Matrix</span>
                     </div>
                 </div>
 
                 <div class="app-node" data-app="app-kingdom-charity">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">🤝</div>
+                        <div class="node-ico">🤝</div>
                         <span>Kingdom Charity</span>
                     </div>
                 </div>
@@ -596,7 +620,7 @@
                 <!-- ADDED CIRCULAR NODE 1: HONOR -->
                 <div class="app-node" data-app="app-honor">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">🎖️</div>
+                        <div class="node-ico">🎖️</div>
                         <span>Honor</span>
                     </div>
                 </div>
@@ -604,7 +628,7 @@
                 <!-- ADDED CIRCULAR NODE 2: SOLUTIONS -->
                 <div class="app-node" data-app="app-solutions">
                     <div class="content">
-                        <div style="font-size: clamp(1rem, 2.5vmin, 1.4rem);">💡</div>
+                        <div class="node-ico">💡</div>
                         <span>Solutions</span>
                     </div>
                 </div>
@@ -638,6 +662,7 @@
     <iframe id="app-salvation" class="app-frame" allow="geolocation; microphone; camera; accelerometer; autoplay" src="https://jesus-nine-drab.vercel.app/"></iframe>
     <iframe id="app-living-word" class="app-frame" allow="geolocation; microphone; camera" src="https://written-gamma.vercel.app/"></iframe>
     <iframe id="app-kingdom-come" class="app-frame" allow="geolocation; camera; microphone" src="https://ka-ten-rust.vercel.app/"></iframe>
+    <iframe id="app-kingdom-capacity" class="app-frame" allow="geolocation; microphone; camera" src="https://capacity-beta.vercel.app/"></iframe>
     <iframe id="app-reconciliation" class="app-frame" allow="geolocation; microphone" src="https://reconcile-blond.vercel.app/"></iframe>
     <iframe id="app-gods-generals" class="app-frame" allow="geolocation; microphone" src="https://ochollah.github.io/Genaral/"></iframe>
     <iframe id="app-bible-teaching" class="app-frame" allow="geolocation; microphone" src="https://ochollah.github.io/Word/"></iframe>
@@ -654,11 +679,52 @@
         const fabToggleBtn = document.getElementById('fabToggleBtn');
 
         // DYNAMIC MATHEMATICAL LAYOUT FOR ANY NUMBER OF NODES
+        // The ring, the circles, the icons and the labels are all sized from the space that is
+        // really available, so 13 (or more) circles never overlap on any screen size.
+        const hubContainer = document.getElementById('hub-container');
+        const ringWrapper = document.querySelector('.circle-menu-wrapper');
+        const brandHeader = document.querySelector('.brand-header');
+        const hubFooter = document.querySelector('.hub-footer');
+        const landscapeShort = window.matchMedia('(max-height: 520px) and (orientation: landscape)');
+
         function layoutNodes() {
-            if (!menu) return;
+            if (!menu || !ringWrapper) return;
             const nodes = menu.querySelectorAll('.app-node');
-            const total = nodes.length;
-            const radius = menu.offsetWidth / 2;
+            const total = Math.max(nodes.length, 1);
+
+            // space the ring may use
+            const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+            const hubStyle = getComputedStyle(hubContainer);
+            const hubPad = parseFloat(hubStyle.paddingTop) + parseFloat(hubStyle.paddingBottom);
+            const reservedH = hubFooter.offsetHeight + (landscapeShort.matches ? 0 : brandHeader.offsetHeight) + hubPad + 34;
+            const availW = Math.max(ringWrapper.clientWidth - 8, 240);
+            const availH = Math.max(vh - reservedH, 270);
+            const avail = Math.max(Math.min(availW, availH), 250);
+
+            // circle diameter: never wider than 90% of the gap between neighbours on the ring
+            const gapFactor = Math.sin(Math.PI / total);
+            const dFit = (0.95 * gapFactor * avail) / (1 + 0.95 * gapFactor); // ring + d = avail, d = 0.95 * gap
+            const dMax = 138;
+            const d = Math.max(Math.min(dFit, dMax), 44);
+            const ring = Math.min(avail - d, 860);
+            const radius = ring / 2;
+
+            menu.style.width = ring + 'px';
+            menu.style.height = ring + 'px';
+            menu.style.minWidth = '0';
+            menu.style.minHeight = '0';
+            ringWrapper.style.minHeight = (ring + d + 4) + 'px';
+
+            const iconPx = Math.max(d * 0.34, 14);
+            let longestWord = 6;
+            nodes.forEach(n => { const t = n.querySelector('span'); if (t) t.textContent.split(/\s+/).forEach(w => { longestWord = Math.max(longestWord, w.length); }); });
+            const labelPx = Math.max(Math.min(d * 0.125, (d * 0.92) / (longestWord * 0.74), 14), 5.5);
+            const centerPx = Math.max(Math.min(ring * 0.24, 140), 56);
+            menu.style.setProperty('--nd', d + 'px');
+            menu.style.setProperty('--nico', iconPx + 'px');
+            menu.style.setProperty('--nfs', labelPx + 'px');
+            menu.style.setProperty('--cn', centerPx + 'px');
+            menu.style.setProperty('--cnfs', Math.max(Math.min(centerPx * 0.15, 20), 8) + 'px');
 
             nodes.forEach((node, index) => {
                 const angle = (index / total) * (2 * Math.PI) - (Math.PI / 2);
@@ -668,6 +734,12 @@
                 node.style.left = `${x}px`;
                 node.style.top = `${y}px`;
             });
+        }
+
+        let layoutRaf = 0;
+        function scheduleLayout() {
+            cancelAnimationFrame(layoutRaf);
+            layoutRaf = requestAnimationFrame(layoutNodes);
         }
 
         // TOUCH & HOVER CONTROLS FOR MENU ROTATION
@@ -708,6 +780,7 @@
             document.querySelectorAll('.app-frame').forEach(frame => frame.classList.remove('active'));
             document.getElementById('hub-container').classList.remove('hidden');
             fabWrapper.classList.remove('active');
+            scheduleLayout();
         }
 
         function toggleFabCollapse(e) {
@@ -793,8 +866,12 @@
         }
 
         window.addEventListener('load', layoutNodes);
-        window.addEventListener('resize', layoutNodes);
+        window.addEventListener('resize', scheduleLayout);
         window.addEventListener('orientationchange', () => setTimeout(layoutNodes, 200));
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleLayout);
+        if (window.ResizeObserver) new ResizeObserver(scheduleLayout).observe(hubContainer);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutNodes);
+        layoutNodes();
     </script>
 </body>
 </html>
