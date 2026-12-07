@@ -12,7 +12,7 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{width:100%;height:100%;font-family:'Inter',sans-serif;background:var(--dark);color:#fff;overflow:hidden;overscroll-behavior:none}
 #hub{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at center,#1e293b,#0f172a);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(6px,1.2vh,16px) 15px 0;transition:opacity .4s,transform .4s;overflow-y:auto;overflow-x:hidden}
-#hub.hidden{opacity:0;pointer-events:none;transform:scale(1.05)}
+#hub.hidden{opacity:0;visibility:hidden;pointer-events:none;transition:none}
 .hdr{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;flex-shrink:0;user-select:none}
 .logo{width:clamp(62px,12vmin,108px);height:clamp(62px,12vmin,108px);border-radius:22%;animation:glow 4s ease-in-out infinite alternate}
 @keyframes glow{0%{filter:drop-shadow(0 0 8px rgba(241,196,15,.35))}100%{filter:drop-shadow(0 0 25px rgba(241,196,15,.75));transform:scale(1.03)}}
@@ -58,7 +58,7 @@ html,body{width:100%;height:100%;font-family:'Inter',sans-serif;background:var(-
 #refresh{background:var(--gold);color:var(--dark)}
 #refresh.spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#loader{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.94);text-align:center}
+#loader{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);text-align:center}
 #loader.show{display:flex}
 .lc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;max-width:320px}
 .spinner{width:54px;height:54px;border-radius:50%;border:4px solid rgba(241,196,15,.25);border-top-color:var(--gold);animation:spin .9s linear infinite}
@@ -291,6 +291,7 @@ const firebaseConfig = {
 const APPS = [
  ["app-salvation","🌍","Salvation","https://jesus-nine-drab.vercel.app/"],
  ["app-living-word","📖","Living Word","https://written-gamma.vercel.app/"],
+  ["app-prayer","🙏","Prayer","https://prayer-theta-brown.vercel.app/"],
  ["app-kingdom-come","👑","Kingdom Come","https://ka-ten-rust.vercel.app/"],
  ["app-kingdom-capacity","📐","Kingdom Capacity","https://capacity-beta.vercel.app/"],
  ["app-reconciliation","🕊️","Kingdom Love","https://reconcile-blond.vercel.app/"],
@@ -312,7 +313,15 @@ try { const c = JSON.parse(localStorage.getItem('hubCfg') || '{}'); linkState = 
 APPS.forEach(([id,ico,name,url]) => {
   const n = document.createElement('div'); n.className = 'node'; n.dataset.app = id;
   n.innerHTML = `<div class="content"><div class="ico">${ico}</div><span>${name}</span><small></small></div>`;
-  n.addEventListener('click', () => launchApp(id));
+    let sx = 0, sy = 0, fired = 0;
+  n.addEventListener('pointerdown', e => {            // start loading the moment the finger lands
+    sx = e.clientX; sy = e.clientY;
+    const fr = $(id); if (status(id).open && fr && !fr.getAttribute('src')) fr.src = fr.dataset.src;
+  });
+  n.addEventListener('pointerup', e => {              // open instantly on release, ignoring small drift from the moving wheel
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 14) { fired = Date.now(); launchApp(id); }
+  });
+  n.addEventListener('click', () => { if (Date.now() - fired > 600) launchApp(id); });   // fallback for keyboard/other input
   menu.appendChild(n);
   const f = document.createElement('iframe'); f.id = id; f.className = 'frame';
   f.allow = 'geolocation; microphone; camera; autoplay'; f.dataset.src = url;
@@ -361,7 +370,7 @@ function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('
 function launchApp(id){
   const st = status(id);
   if (!st.open) { toast('🔒 ' + (st.msg || 'This section is currently closed.') + (st.opensAt ? ' Opens in ' + fmtCd(st.opensAt - Date.now()) + '.' : '')); return; }
-  if (!navigator.onLine) { toast('📡 You are offline. Check your connection.'); return; }
+   if (!navigator.onLine) toast('📡 You seem offline. Tap ↻ to retry.');
   try { if (db) setDoc(doc(db,'hub','stats'), {[id]: increment(1)}, {merge:true}).catch(()=>{}); } catch(e){}
   hub.classList.add('hidden');
   document.querySelectorAll('.frame').forEach(f => f.classList.remove('active'));
@@ -380,7 +389,39 @@ function showLoader(id){
 }
 window.refreshApp = e => { if (e) e.stopPropagation(); if (!activeFrame) return; showLoader(activeFrame.id); loadFrame(activeFrame, true); };
 window.returnToHub = () => { hideLoader(); activeFrame = null; document.querySelectorAll('.frame').forEach(f => f.classList.remove('active')); hub.classList.remove('hidden'); $('fab').classList.remove('active'); scheduleLayout(); };
-window.toggleFab = e => { e.stopPropagation(); const w = $('fab'); w.classList.toggle('collapsed'); $('fabToggle').textContent = w.classList.contains('collapsed') ? '☰' : '✕'; };
+window.toggleFab = e => { e.stopPropagation(); const w = $('fab'); w.classList.toggle('collapsed'); $('fabToggle').textContent = w.classList.contains('collapsed') ? '☰' : '✕'; };/* ===== draggable Return-to-Hub bar ===== */
+(() => {
+  const fab = $('fab');
+  let sx = 0, sy = 0, ox = 0, oy = 0, down = false, drag = false;
+  const clamp = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+  const place = (x, y) => {
+    const w = fab.offsetWidth || 170, h = fab.offsetHeight || 44;
+    fab.style.left = clamp(x, 4, innerWidth - w - 4) + 'px';
+    fab.style.top = clamp(y, 4, innerHeight - h - 4) + 'px';
+    fab.style.right = 'auto'; fab.style.bottom = 'auto';
+  };
+  try { const p = JSON.parse(localStorage.getItem('fabPos') || 'null'); if (p) place(p.x, p.y); } catch(e){}
+
+  fab.addEventListener('pointerdown', e => {
+    down = true; drag = false; sx = e.clientX; sy = e.clientY;
+    const r = fab.getBoundingClientRect(); ox = r.left; oy = r.top;
+  });
+  fab.addEventListener('pointermove', e => {
+    if (!down) return;
+    if (!drag) {
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;   // small wobble = still a tap
+      drag = true; try { fab.setPointerCapture(e.pointerId); } catch(_){}
+    }
+    place(ox + e.clientX - sx, oy + e.clientY - sy);
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (drag) { const r = fab.getBoundingClientRect(); try { localStorage.setItem('fabPos', JSON.stringify({x:r.left, y:r.top})); } catch(_){} }
+  };
+  fab.addEventListener('pointerup', end); fab.addEventListener('pointercancel', end);
+  fab.addEventListener('click', e => { if (drag) { e.stopPropagation(); e.preventDefault(); drag = false; } }, true);  // a drag never triggers a button
+  addEventListener('resize', () => { if (fab.style.left) place(parseFloat(fab.style.left), parseFloat(fab.style.top)); });
+})();
 window.addEventListener('message', ev => {
   const d = ev.data; if (!d || typeof d !== 'object') return;
   if (d.action === 'NAVIGATE_APP' && d.targetApp) launchApp(d.targetApp);
