@@ -29,7 +29,7 @@ html,body{width:100%;height:100%;font-family:'Inter',sans-serif;background:var(-
 @keyframes tick{to{transform:translateX(-100%)}}
 /* ===== GOLD DESIGN SYSTEM ===== */
 :root{--metal:conic-gradient(from 30deg,#fff3b0,#d4a017,#7a5200,#f1c40f,#fff8cf,#b8860b,#6b4700,#ffe066,#fff3b0);--fill:linear-gradient(135deg,#fff0a0,#f1c40f 45%,#c8930a);--edge:#ffe066;--depth:0 3px 0 #8a5d00,0 5px 0 #5c3d00,0 10px 18px rgba(0,0,0,.7)}
-.wrap{position:relative;flex:1 0 auto;width:100%;display:flex;justify-content:center;align-items:center;margin:8px 0}
+.wrap{position:relative;flex:1 0 auto;align-self:stretch;display:flex;justify-content:center;align-items:center;margin:8px 0}
 .wrap,.wrap *{touch-action:pan-y}
 .wrap::before{content:'';position:absolute;left:50%;top:50%;width:100%;max-width:760px;aspect-ratio:1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(241,196,15,.15) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 70%);mask:radial-gradient(circle,#000 18%,transparent 70%);transform:translate(-50%,-50%);animation:rays 60s linear infinite}
 @keyframes rays{to{transform:translate(-50%,-50%) rotate(-360deg)}}
@@ -222,6 +222,7 @@ html,body{width:100%;height:100%;font-family:'Inter',sans-serif;background:var(-
   .foot{grid-column:1;grid-row:4;align-self:end}
   .wrap{grid-column:2;grid-row:1/-1;align-self:center;margin:0}
 }
+@media (orientation:portrait) and (max-width:600px){ .wrap{margin-left:-10px;margin-right:-10px} }
 @media (orientation:portrait) and (max-height:600px){
   .foot{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:3px}
   .hdr{gap:2px}
@@ -511,21 +512,16 @@ const put = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
 
 function layout(){
   const nodes = [...menu.querySelectorAll('.node')], N = Math.max(nodes.length,1);
-  if (hub.classList.contains('grid')) { nodes.forEach(n => n.style.transform = ''); geo = null; return; }
+  if (hub.classList.contains('grid')) { nodes.forEach(n => n.style.transform = n.firstElementChild.style.transform = ''); menu.style.transform = ''; geo = null; return; }
   const vh = window.visualViewport ? visualViewport.height : innerHeight;
   const hs = getComputedStyle(hub), pad = parseFloat(hs.paddingTop) + parseFloat(hs.paddingBottom);
   const side = sideQ.matches, W = ringWrap.clientWidth;
   const room = side ? vh - pad - 16 : vh - pad - hdr.offsetHeight - foot.offsetHeight - $('ann').offsetHeight - 30;
   const around = (a,b) => Math.PI * (3*(a+b) - Math.sqrt((3*a+b)*(a+3*b)));   // ellipse length
-  let d = Math.min(Math.max(Math.min(W, Math.max(room, W)) * .2, 58), 118), rx, ry;
-  for (;;) {
-    rx = (W - d) / 2 - 6;
-    if (side) { ry = Math.max((room - d) / 2 - 6, 90); rx = Math.min(rx, ry * 1.35); ry = Math.min(ry, rx * 1.25); }
-    else { rx = Math.min(rx, 380); ry = Math.max(rx, Math.min((room - d) / 2, rx * 1.3));
-      while (around(rx,ry) < N * d * 1.1 && ry < rx * 1.6) ry += 4; }
-    if (around(rx,ry) >= N * d * 1.08 || d <= 46) break;
-    d -= 2;
-  }
+  // one radius in both directions = a true circle on every screen
+  const S = Math.max(Math.min(side ? Math.min(W, room) : W, 900) - 10, 250);
+  const d = Math.max(Math.min(Math.PI * S / (N * 1.1 + Math.PI), 118), 46);
+  const rx = (S - d) / 2, ry = rx;
   const w = 2*rx + d, h = 2*ry + d;
   menu.style.width = w + 'px'; menu.style.height = h + 'px';
   // table of equal steps so coins stay evenly spaced on an oval
@@ -545,11 +541,12 @@ function place(){
   if (!geo) return;
   const {d,w,h,pts,len,nodes} = geo, L = len[360], N = nodes.length, k = 1 - Math.pow(1 - intro, 3);
   nodes.forEach((n,i) => {
-    let s = (i/N + turn + (calm.matches ? 0 : Math.sin(slideT*1.5 - i*.9) * .006)) % 1; if (s < 0) s++;
+    let s = (i/N + turn + (calm.matches ? 0 : Math.sin(slideT*1.5 - i*.9) * .0035)) % 1; if (s < 0) s++;
     s *= L; let lo = 0, hi = 360; while (hi - lo > 1) { const m = (lo+hi) >> 1; len[m] < s ? lo = m : hi = m; }
     const f = (s - len[lo]) / (len[hi] - len[lo] || 1);
     const x = pts[lo][0] + (pts[hi][0]-pts[lo][0])*f, y = pts[lo][1] + (pts[hi][1]-pts[lo][1])*f;
     n.style.transform = `translate(${w/2 + x*k - d/2}px,${h/2 + y*k - d/2}px)`;
+    n.firstElementChild.style.transform = `perspective(420px) rotateY(${(-x / (w-d) * 2 * 34).toFixed(1)}deg) rotateX(${(y / (h-d) * 2 * 34).toFixed(1)}deg)`;
   });
 }
 function frame(now){
@@ -559,9 +556,30 @@ function frame(now){
     if (!still && !hover && !calm.matches && !menu.querySelector('.go')) { slideT += dt; turn += dt / 90; }
     if (!dragging) { turn += speed * dt; speed *= Math.pow(.08, dt); if (Math.abs(speed) < .002) speed = 0; }
     place();
+    const lean = still || calm.matches ? 0 : 1;
+    lx += (tx * lean - lx) * .08; ly += (ty * lean - ly) * .08;
+    menu.style.transform = `perspective(900px) rotateX(${ly.toFixed(2)}deg) rotateY(${lx.toFixed(2)}deg)`;
   }
   requestAnimationFrame(frame);
 }
+
+/* ---- tilting: phone movement on mobile, pointer position on computers ---- */
+let tx = 0, ty = 0, lx = 0, ly = 0, base = null;
+const lim = v => Math.max(-16, Math.min(16, v));
+const onTilt = e => {
+  if (e.beta == null || e.gamma == null) return;
+  const a = (screen.orientation && screen.orientation.angle) || 0;
+  let x = e.gamma, y = e.beta;
+  if (a === 90) { x = e.beta; y = -e.gamma; } else if (a === 270) { x = -e.beta; y = e.gamma; }
+  if (!base || base.a !== a) base = {x, y, a};
+  base.x += (x - base.x) * .01; base.y += (y - base.y) * .01;   // slowly re-centres to how you hold the phone
+  tx = lim((x - base.x) * .7); ty = lim(-(y - base.y) * .7);
+};
+const listenTilt = () => addEventListener('deviceorientation', onTilt);
+if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission)        // iPhone asks first
+  addEventListener('click', () => DeviceOrientationEvent.requestPermission().then(r => r === 'granted' && listenTilt()).catch(() => {}), {once:true});
+else listenTilt();
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = lim((e.clientX / innerWidth - .5) * 24); ty = lim(-(e.clientY / innerHeight - .5) * 24); } });
 
 /* ---- swipe the ring to spin it, with momentum ---- */
 let dragging = false, px = 0, py = 0, ox = 0, oy = 0, pt = 0;
